@@ -1,0 +1,12 @@
+# Veri seti GitHub'a yüklenmez (ödev Bölüm 18.5)
+data/
+*.zip
+*.tif
+*.tiff
+# Veri seti görüntüsü içeren şekiller yalnızca raporda kullanılır
+report_figures/
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+executed*.ipynb

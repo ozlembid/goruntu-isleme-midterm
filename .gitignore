@@ -4,7 +4,7 @@ data/
 *.tif
 *.tiff
 # Veri seti görüntüsü içeren şekiller yalnızca raporda kullanılır
-report_figures/
+results/img_*.png
 # Python / Jupyter
 __pycache__/
 *.pyc

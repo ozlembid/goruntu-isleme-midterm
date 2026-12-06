@@ -17,7 +17,7 @@ ile karşılaştırılır ve zamansal sayım analizi yapılır.
 
 ## Random seed
 
-`seed = öğrenci numarasının son 5 hanesi + 2026 = 29017 + 2026 = 31043` (`cellcount/config.py`)
+`seed = öğrenci numarasının son 5 hanesi + 2026 = 29017 + 2026 = 31043` (`cell_counting.py`, CONFIG bölümü)
 
 | Grup | Kaynak | Sayı | Kural |
 |---|---|---|---|
@@ -54,8 +54,24 @@ jupyter notebook main.ipynb
 | 12 | **referans okunmadan** test tahmini | `test_predictions_locked.csv` |
 | — | 🔒 **ayrı GitHub commit'i** (aşağıya bakın) | |
 | 13 | test metrikleri | `test_results.csv`, `results/test_summary.csv` |
-| 14 | zamansal analiz | `results/plots/fig5_temporal_counts.png` |
+| 14 | zamansal analiz | `results/fig5_temporal_counts.png` |
 | — | rapor tabloları | `results/report_tables.md` |
+
+## Repo yapısı
+
+```
+README.md                      bu dosya
+requirements.txt               Python kütüphaneleri
+main.ipynb                     bütün adımları çalıştıran notebook
+cell_counting.py               projenin bütün kodu (tek dosya)
+selected_frames.csv            ┐
+experiments.csv                │
+validation_results.csv         │ ödevin istediği sonuç dosyaları
+final_pipeline.json            │ (notebook çalışınca oluşur)
+test_predictions_locked.csv    │
+test_results.csv               ┘
+results/                       ek CSV'ler ve grafikler (notebook çalışınca oluşur)
+```
 
 ### Test güvenliği (kilit commit'i)
 Bölüm 12 bittikten sonra, Bölüm 13'ü çalıştırmadan önce:
@@ -69,8 +85,10 @@ sonradan değiştirilmişse çalışmayı reddeder. Kilitli tahmin dosyası vark
 ## Yöntem özeti
 
 - **Baseline:** uint8 → Otsu eşiği → 8-komşuluk bağlı bileşen etiketleme → (geliştirme verisinde seçilen) min. alan eşiği → sayım.
-- **Kontrollü deneyler:** Aşamalı tasarım. Her aşamada yalnızca bir faktör değişir: yoğunluk dönüşümü → filtre → segmentasyon →
-  morfoloji → watershed ile ayırma → min. alan. Toplam 50'den fazla deney yapılır. Seçim ölçütü geliştirme MAE'sidir.
+- **Kontrollü deneyler:** Aşamalı tasarım. Her aşamada yalnızca bir faktör değişir: yoğunluk dönüşümü (Ders 2: min-max ve yüzdelik
+  germe, sigmoid, log, gamma, histogram eşitleme, CLAHE, histogram eşleme) → filtre (Ders 4: box, ağırlıklı ortalama, Gaussian,
+  median, bilateral, Laplacian 4/8-komşu, highboost, unsharp) → segmentasyon → morfoloji → watershed ile ayırma → min. alan →
+  (isteğe bağlı, Ders 3) ölçekleme. Baseline'da 4- ve 8-komşuluk da karşılaştırılır. Toplam 64 deney yapılır. Seçim ölçütü geliştirme MAE'sidir.
   Ayrıca TRA işaretçileriyle nesne düzeyinde F1 hesaplanır. F1 < 0.6 olan konfigürasyonlar "geçersiz" sayılır ve seçilmez.
 - **Aday pipeline'lar:** A = en iyi zincir, B = A'nın ayırma adımı tersine çevrilmiş hali, C = A'nın segmentasyonu karşı aileden.
 - **Nihai pipeline:** doğrulama MAE'si en düşük aday (eşitlikte RMSE, süre, karmaşıklık). Bütün parametreleri `final_pipeline.json` içindedir.
@@ -80,7 +98,7 @@ sonradan değiştirilmişse çalışmayı reddeder. Kilitli tahmin dosyası vark
 | Dosya | İçerik |
 |---|---|
 | `main.ipynb` | Bütün aşamaları çalıştıran notebook |
-| `cellcount/` | Kaynak kod (seçim, ön işleme, segmentasyon, morfoloji, pipeline, metrikler, deneyler, şekiller) |
+| `cell_counting.py` | Bütün kod: seçim, ön işleme, segmentasyon, morfoloji, pipeline, metrikler, deneyler, şekiller |
 | `selected_frames.csv` | Seçilen kareler, grup, blok, seed, deneme sayısı |
 | `experiments.csv` | Bütün kontrollü deneyler: yöntem, parametre, Dev MAE/RMSE/Bias/F1, süre |
 | `validation_results.csv` | Baseline + 3 aday pipeline doğrulama sonuçları |
@@ -88,8 +106,5 @@ sonradan değiştirilmişse çalışmayı reddeder. Kilitli tahmin dosyası vark
 | `test_predictions_locked.csv` | Test referansları okunmadan kaydedilen tahminler |
 | `test_results.csv` | Test kareleri: gerçek sayı, tahminler, mutlak hatalar |
 | `results/test_summary.csv` | MAE, RMSE, Bias, Exact-count Accuracy, süre |
-| `results/plots/` | Veri seti görüntüsü içermeyen grafikler (Şekil 1, 5, deney grafiği) |
-| `report_figures/` | Veri seti görüntüsü içeren şekiller (Şekil 2, 3, 4, 6). **Git'e girmez**, yalnızca raporda kullanılır |
-| `tools/build_notebook.py` | `main.ipynb`'yi yeniden üretir |
-| `tools/make_synthetic_dataset.py` | Yalnızca kod testi için sentetik veri üretir. Sonuçlarda kullanılmaz |
-| `docs/` | Öğrenme notları ve rapor şablonu |
+| `results/fig*.png` | Veri seti görüntüsü içermeyen grafikler (Şekil 1, 5, deney grafiği). GitHub'a girer |
+| `results/img_*.png` | Veri seti görüntüsü içeren şekiller (Şekil 2, 3, 4, 6). **Git'e girmez**, yalnızca raporda kullanılır |

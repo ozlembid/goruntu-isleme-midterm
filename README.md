@@ -37,8 +37,8 @@ jupyter notebook main.ipynb
 ```
 
 ### Google Colab
-1. Colab'da `main.ipynb`'yi açın (File → Open notebook → GitHub, "Include private repos").
-2. İlk hücre repoyu bir GitHub kişisel erişim token'ı ile klonlar ve gereksinimleri kurar.
+1. Colab'da File → Open notebook → GitHub sekmesi → `ozlembid/goruntu-isleme-midterm` → `main.ipynb`.
+2. Hücreleri sırayla çalıştırın. İlk hücre repoyu klonlar ve gereksinimleri kurar.
 
 ## Çalıştırma sırası
 
@@ -74,9 +74,10 @@ results/                       ek CSV'ler ve grafikler (notebook çalışınca o
 ```
 
 ### Test güvenliği (kilit commit'i)
-Bölüm 12 bittikten sonra, Bölüm 13'ü çalıştırmadan önce:
+Bölüm 12 bittikten sonra, Bölüm 13'ü çalıştırmadan önce kilit dosyaları (`final_pipeline.json`,
+`test_predictions_locked.csv` ve diğer sonuçlar) **ayrı bir commit** ile GitHub'a gönderilir. Colab'da notebook bu dosyaları
+`kilit_dosyalari.zip` olarak indirir; repo sayfasında Add file → Upload files ile yüklenir. Yerel ortamda:
 ```bash
-jupyter nbconvert --clear-output --inplace main.ipynb
 git add -A && git commit -m "Kilit: nihai pipeline ve test tahminleri (test referansları okunmadan)" && git push
 ```
 `test_predictions_locked.csv` içinde `final_pipeline.json` dosyasının SHA-256 özeti saklanır. Bölüm 13, JSON
